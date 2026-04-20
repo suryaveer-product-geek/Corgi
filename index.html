@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Corgi — Coverage Checker</title>
+<meta name="description" content="Know exactly what insurance your startup needs. Built on Corgi's coverage logic."/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --green:#1D9E75;
+  --green-light:#e0f7ef;
+  --green-dark:#0c5c3e;
+  --green-mid:#178a65;
+  --cream:#f7f5f0;
+  --cream2:#f0ede6;
+  --ink:#1a1a16;
+  --ink2:#4a4a44;
+  --ink3:#8a8a82;
+  --ink4:#b8b8b0;
+  --border:#e4e2da;
+  --border2:#d0cec6;
+  --white:#ffffff;
+  --purple:#7875d4;
+  --purple-light:#eeedf8;
+  --purple-dark:#4845a0;
+  --amber:#d4860a;
+  --amber-light:#fef3de;
+  --red:#d94040;
+  --red-light:#fdeaea;
+  --radius:18px;
+  --radius-sm:10px;
+  --radius-xs:7px;
+}
+
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Inter',sans-serif;
+  background:var(--cream);
+  min-height:100vh;
+  color:var(--ink);
+  padding:0;
+}
+
+/* NAV */
+nav{
+  background:var(--white);
+  border-bottom:1px solid var(--border);
+  padding:0 2rem;
+  height:56px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.nav-logo{display:flex;align-items:center;gap:8px;}
+.nav-logo-icon{
+  width:30px;height:30px;border-radius:50%;
+  background:var(--green-light);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;
+}
+.nav-logo-text{font-size:15px;font-weight:700;color:var(--green);}
+.nav-badge{
+  font-size:11px;color:var(--ink3);
+  background:var(--cream2);
+  padding:3px 10px;border-radius:20px;
+  border:1px solid var(--border);
+}
+.nav-market{display:flex;align-items:center;gap:6px;}
+.market-toggle{
+  display:flex;
+  background:var(--cream2);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:3px;
+  gap:2px;
+}
+.market-btn{
+  padding:4px 12px;border-radius:16px;
+  font-size:12px;font-weight:600;
+  border:none;cursor:pointer;
+  background:none;color:var(--ink3);
+  transition:all 0.15s;
+}
+.market-btn.active{background:var(--white);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,0.08);}
+
+/* HERO */
+.hero{
+  text-align:center;
+  padding:3rem 1rem 1.5rem;
+  max-width:600px;
+  margin:0 auto;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--green-light);color:var(--green-dark);
+  font-size:12px;font-weight:700;letter-spacing:0.05em;
+  padding:5px 14px;border-radius:20px;
+  margin-bottom:1rem;
+  text-transform:uppercase;
+}
+.hero h1{font-size:32px;font-weight:800;line-height:1.15;margin-bottom:0.75rem;letter-spacing:-0.02em;}
+.hero h1 span{color:var(--green);}
+.hero p{font-size:16px;color:var(--ink2);line-height:1.6;max-width:440px;margin:0 auto 1.5rem;}
+
+/* PROGRESS STEPS */
+.step-track{
+  display:flex;align-items:center;justify-content:center;
+  gap:0;max-width:420px;margin:0 auto 2rem;
+}
+.step-dot{
+  width:28px;height:28px;border-radius:50%;
+  border:2px solid var(--border2);
+  background:var(--white);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:var(--ink4);
+  transition:all 0.3s;
+  flex-shrink:0;
+  position:relative;
+  z-index:1;
+}
+.step-dot.done{background:var(--green);border-color:var(--green);color:var(--white);}
+.step-dot.active{border-color:var(--green);color:var(--green);background:var(--green-light);}
+.step-line{flex:1;height:2px;background:var(--border2);transition:background 0.3s;}
+.step-line.done{background:var(--green);}
+
+/* MAIN CARD */
+.wrap{max-width:580px;margin:0 auto;padding:0 1rem 4rem;}
+.card{
+  background:var(--white);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  padding:2rem;
+  margin-bottom:12px;
+}
+
+.step-label{font-size:12px;color:var(--ink3);margin-bottom:5px;letter-spacing:0.02em;}
+.step-title{font-size:22px;font-weight:800;margin-bottom:6px;letter-spacing:-0.02em;}
+.step-sub{font-size:14px;color:var(--ink2);margin-bottom:1.5rem;line-height:1.5;}
+
+/* OPTIONS */
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:1.5rem;}
+.opt{
+  background:var(--white);
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:14px;cursor:pointer;
+  font-size:13px;font-weight:700;color:var(--ink);
+  text-align:left;line-height:1.35;
+  transition:border-color 0.12s,background 0.12s;
+}
+.opt small{display:block;font-weight:400;color:var(--ink3);font-size:12px;margin-top:3px;}
+.opt:hover{border-color:var(--border2);background:var(--cream);}
+.opt.sel{border:2px solid var(--green);background:var(--green-light);color:var(--green-dark);}
+.opt.sel small{color:var(--green);}
+
+/* NAV BUTTONS */
+.nav-row{display:flex;gap:8px;align-items:center;}
+.btn-back{
+  background:none;border:1.5px solid var(--border);border-radius:var(--radius-xs);
+  padding:10px 18px;font-size:13px;font-weight:600;color:var(--ink3);cursor:pointer;
+  transition:border-color 0.12s;
+}
+.btn-back:hover{border-color:var(--border2);}
+.btn-next{
+  background:var(--green);color:var(--white);border:none;border-radius:var(--radius-xs);
+  padding:10px 24px;font-size:13px;font-weight:700;cursor:pointer;
+  transition:background 0.15s,transform 0.1s;
+  letter-spacing:0.01em;
+}
+.btn-next:hover{background:var(--green-mid);}
+.btn-next:active{transform:scale(0.98);}
+
+/* COST SLIDER CARD */
+.slider-card{
+  background:var(--cream);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:16px;margin-bottom:1.5rem;
+}
+.slider-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.slider-label{font-size:13px;color:var(--ink2);flex:1;}
+.slider-val{font-size:13px;font-weight:700;color:var(--ink);min-width:60px;text-align:right;}
+input[type=range]{
+  width:100%;accent-color:var(--green);
+  height:4px;cursor:pointer;
+}
+.revenue-hint{font-size:12px;color:var(--ink3);}
+
+/* RESULTS */
+.result-header{margin-bottom:1.5rem;}
+.result-title{font-size:22px;font-weight:800;letter-spacing:-0.02em;margin-bottom:4px;}
+.result-sub{font-size:14px;color:var(--ink2);line-height:1.5;}
+
+/* SCORE CARD */
+.score-card{
+  background:var(--green-light);
+  border:1px solid #b2e8d4;
+  border-radius:var(--radius-sm);
+  padding:16px 18px;
+  display:flex;align-items:center;gap:16px;
+  margin-bottom:1.25rem;
+}
+.score-circle{
+  width:56px;height:56px;border-radius:50%;
+  background:var(--white);
+  border:3px solid var(--green);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.score-num{font-size:20px;font-weight:800;color:var(--green);line-height:1;}
+.score-max{font-size:10px;color:var(--green-dark);font-weight:600;}
+.score-info h3{font-size:14px;font-weight:700;color:var(--green-dark);margin-bottom:3px;}
+.score-info p{font-size:12px;color:#2a7a5c;line-height:1.5;}
+
+/* METRICS ROW */
+.metrics-row{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:8px;margin-bottom:1.25rem;
+}
+.metric{
+  background:var(--cream);border:1px solid var(--border);
+  border-radius:var(--radius-xs);padding:12px;text-align:center;
+}
+.metric-val{font-size:18px;font-weight:800;color:var(--ink);margin-bottom:2px;}
+.metric-lbl{font-size:11px;color:var(--ink3);font-weight:500;}
+
+/* COVERAGE CARDS */
+.section-label{
+  font-size:11px;font-weight:800;letter-spacing:0.08em;
+  text-transform:uppercase;margin-bottom:8px;
+  display:flex;align-items:center;gap:6px;
+}
+.lbl-must{color:var(--green);}
+.lbl-nice{color:var(--purple);}
+.lbl-later{color:var(--ink3);}
+
+.cov{
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:14px 16px;margin-bottom:8px;
+  transition:border-color 0.12s;
+}
+.cov.must{border-left:4px solid var(--green);}
+.cov.nice{border-left:4px solid var(--purple);}
+.cov.later{border-left:4px solid var(--ink4);}
+.cov-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px;gap:8px;}
+.cov-name{font-size:13px;font-weight:700;line-height:1.3;}
+.cov-right{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.cov-cost{font-size:12px;font-weight:700;color:var(--ink2);}
+.badge{
+  font-size:11px;font-weight:700;padding:3px 9px;
+  border-radius:20px;white-space:nowrap;
+}
+.bdg-must{background:var(--green-light);color:var(--green-dark);}
+.bdg-nice{background:var(--purple-light);color:var(--purple-dark);}
+.bdg-later{background:var(--cream2);color:var(--ink3);}
+.cov-desc{font-size:12px;color:var(--ink2);line-height:1.55;}
+.cov-uk-flag{
+  display:inline-block;font-size:11px;
+  background:#e8f0fe;color:#1a56c4;
+  padding:2px 7px;border-radius:20px;
+  font-weight:700;margin-top:5px;
+}
+
+/* COST SUMMARY */
+.cost-box{
+  background:var(--cream);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:16px 18px;
+  margin:1rem 0;
+}
+.cost-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;}
+.cost-row-label{font-size:13px;color:var(--ink2);}
+.cost-row-val{font-size:13px;font-weight:700;color:var(--ink);}
+.cost-divider{height:1px;background:var(--border);margin:8px 0;}
+.cost-total-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;}
+.cost-total-label{font-size:14px;font-weight:700;color:var(--ink);}
+.cost-total-val{font-size:18px;font-weight:800;color:var(--green);}
+
+/* INSIGHT */
+.insight{
+  background:var(--cream);
+  border-radius:var(--radius-sm);
+  border-left:4px solid var(--green);
+  border-radius:0;
+  border-radius:var(--radius-sm);
+  padding:14px 16px;
+  margin:1rem 0;
+}
+.insight-lbl{font-size:11px;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;}
+.insight-text{font-size:13px;color:var(--ink2);line-height:1.65;}
+
+/* UK DIFFERENCE BOX */
+.uk-box{
+  background:#eef3ff;
+  border:1.5px solid #c5d5f8;
+  border-radius:var(--radius-sm);
+  padding:14px 16px;margin:1rem 0;
+}
+.uk-box-title{font-size:13px;font-weight:700;color:#1a3a8c;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.uk-diff-row{font-size:12px;color:#2a4a9c;padding:4px 0;border-bottom:1px solid #d0dcf5;line-height:1.5;}
+.uk-diff-row:last-child{border-bottom:none;}
+.uk-diff-row strong{font-weight:700;}
+
+/* CTA */
+.cta-section{margin-top:1.5rem;}
+.cta-main{
+  display:block;width:100%;
+  background:var(--green);color:var(--white);
+  border:none;border-radius:var(--radius-xs);
+  padding:14px;font-size:15px;font-weight:700;
+  text-align:center;text-decoration:none;
+  cursor:pointer;letter-spacing:0.01em;
+  transition:background 0.15s;
+  margin-bottom:8px;
+}
+.cta-main:hover{background:var(--green-mid);}
+.cta-row2{display:flex;gap:8px;}
+.cta-sec{
+  flex:1;background:none;border:1.5px solid var(--border);
+  border-radius:var(--radius-xs);padding:11px;
+  font-size:13px;font-weight:600;color:var(--ink2);
+  cursor:pointer;text-align:center;
+  transition:border-color 0.12s,background 0.12s;
+}
+.cta-sec:hover{border-color:var(--border2);background:var(--cream);}
+
+/* SHARE TOAST */
+.toast{
+  display:none;
+  position:absolute;
+  background:var(--ink);color:var(--white);
+  font-size:12px;font-weight:600;
+  padding:6px 14px;border-radius:20px;
+  margin-top:8px;text-align:center;
+  width:fit-content;margin-left:auto;margin-right:auto;
+  left:50%;transform:translateX(-50%);
+}
+.toast.show{display:block;}
+
+/* FOOTNOTE */
+.footnote{font-size:11px;color:var(--ink4);margin-top:1.25rem;line-height:1.6;text-align:center;}
+
+/* BUILT BY STRIP */
+.built-by{
+  text-align:center;padding:1rem;
+  font-size:12px;color:var(--ink3);
+}
+.built-by a{color:var(--green);text-decoration:none;font-weight:600;}
+
+.step{display:none;}
+.step.on{display:block;}
+.hidden{display:none;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon">🐕</div>
+    <span class="nav-logo-text">Corgi</span>
+    <span style="font-size:13px;color:var(--ink3);font-weight:400;">/ Coverage Checker</span>
+  </div>
+  <div class="nav-market">
+    <div class="market-toggle">
+      <button class="market-btn active" id="btn-us" onclick="setMarket('us')">🇺🇸 US</button>
+      <button class="market-btn" id="btn-uk" onclick="setMarket('uk')">🇬🇧 UK</button>
+    </div>
+  </div>
+  <div class="nav-badge">Built by Suryaveer · PM candidate</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#1D9E75" stroke-width="1.5"/><path d="M4 6l1.5 1.5L8 4.5" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Free coverage planner
+  </div>
+  <h1>Know exactly what <span>insurance</span> your startup needs</h1>
+  <p>Answer 4 questions. Get a stage-specific coverage plan with cost estimates — built on Corgi's coverage logic.</p>
+</div>
+
+<div class="step-track" id="step-track">
+  <div class="step-dot active" id="dot-1">1</div>
+  <div class="step-line" id="line-1"></div>
+  <div class="step-dot" id="dot-2">2</div>
+  <div class="step-line" id="line-2"></div>
+  <div class="step-dot" id="dot-3">3</div>
+  <div class="step-line" id="line-3"></div>
+  <div class="step-dot" id="dot-4">4</div>
+</div>
+
+<div class="wrap">
+
+  <!-- STEP 1 -->
+  <div class="card step on" id="s1">
+    <div class="step-label">Step 1 of 4</div>
+    <h2 class="step-title">What stage is your startup?</h2>
+    <p class="step-sub">This determines what your investors, board, and enterprise customers will require.</p>
+    <div class="opt-grid">
+      <button class="opt" onclick="pick(this,'stage','pre-seed')">Pre-seed<small>Idea → first check</small></button>
+      <button class="opt" onclick="pick(this,'stage','seed')">Seed<small>Building, early customers</small></button>
+      <button class="opt" onclick="pick(this,'stage','series-a')">Series A<small>Board formed, scaling fast</small></button>
+      <button class="opt" onclick="pick(this,'stage','growth')">Growth / B+<small>Expanding, hiring fast</small></button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-next" onclick="go(2)">Next →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card step" id="s2">
+    <div class="step-label">Step 2 of 4</div>
+    <h2 class="step-title">What kind of startup?</h2>
+    <p class="step-sub">Your risk profile shifts significantly by category — especially for AI and fintech.</p>
+    <div class="opt-grid">
+      <button class="opt" onclick="pick(this,'type','saas')">SaaS / software<small>B2B or B2C product</small></button>
+      <button class="opt" onclick="pick(this,'type','ai')">AI product<small>Models, agents, automation</small></button>
+      <button class="opt" onclick="pick(this,'type','fintech')">Fintech<small>Payments, lending, investing</small></button>
+      <button class="opt" onclick="pick(this,'type','marketplace')">Marketplace<small>Two-sided platform</small></button>
+      <button class="opt" onclick="pick(this,'type','healthtech')">Health tech<small>Clinical or wellness tools</small></button>
+      <button class="opt" onclick="pick(this,'type','other')">Other<small>Hardware, services, etc.</small></button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="go(1)">← Back</button>
+      <button class="btn-next" onclick="go(3)">Next →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="card step" id="s3">
+    <div class="step-label">Step 3 of 4</div>
+    <h2 class="step-title">What's driving the need?</h2>
+    <p class="step-sub">Select all that apply — this sharpens which policies are urgent vs. optional.</p>
+    <div class="opt-grid">
+      <button class="opt" onclick="tog(this,'enterprise')">Enterprise deal<small>Customer requires COI</small></button>
+      <button class="opt" onclick="tog(this,'fundraising')">Fundraising<small>Investors require D&amp;O</small></button>
+      <button class="opt" onclick="tog(this,'hiring')">Hiring fast<small>Team growing quickly</small></button>
+      <button class="opt" onclick="tog(this,'proactive')">Just being smart<small>No specific trigger</small></button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="go(2)">← Back</button>
+      <button class="btn-next" onclick="go(4)">Next →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Revenue for cost estimate -->
+  <div class="card step" id="s4">
+    <div class="step-label">Step 4 of 4</div>
+    <h2 class="step-title">Help us estimate your cost</h2>
+    <p class="step-sub">Premium pricing scales with revenue and team size. Slide to match your situation.</p>
+
+    <div class="slider-card">
+      <div class="slider-row">
+        <span class="slider-label">Annual revenue</span>
+        <span class="slider-val" id="rev-val">$250k</span>
+      </div>
+      <input type="range" min="0" max="5" step="1" value="1" id="rev-slider" oninput="updateSliders()"/>
+      <div style="display:flex;justify-content:space-between;margin-top:4px;">
+        <span class="revenue-hint">Pre-revenue</span>
+        <span class="revenue-hint">$5M+</span>
+      </div>
+    </div>
+
+    <div class="slider-card">
+      <div class="slider-row">
+        <span class="slider-label">Team size</span>
+        <span class="slider-val" id="team-val">2–5</span>
+      </div>
+      <input type="range" min="0" max="3" step="1" value="1" id="team-slider" oninput="updateSliders()"/>
+      <div style="display:flex;justify-content:space-between;margin-top:4px;">
+        <span class="revenue-hint">Solo</span>
+        <span class="revenue-hint">20+</span>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-back" onclick="go(3)">← Back</button>
+      <button class="btn-next" onclick="showResults()">See my plan →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="step" id="s-results">
+
+    <div class="card">
+      <div class="result-header">
+        <div class="step-label" id="r-eyebrow"></div>
+        <h2 class="result-title" id="r-title"></h2>
+        <p class="result-sub" id="r-sub"></p>
+      </div>
+
+      <!-- Funding readiness score -->
+      <div class="score-card" id="r-score-card">
+        <div class="score-circle">
+          <div class="score-num" id="r-score">0</div>
+          <div class="score-max">/100</div>
+        </div>
+        <div class="score-info">
+          <h3 id="r-score-title"></h3>
+          <p id="r-score-desc"></p>
+        </div>
+      </div>
+
+      <!-- Metrics -->
+      <div class="metrics-row">
+        <div class="metric">
+          <div class="metric-val" id="m-must">0</div>
+          <div class="metric-lbl">Essential now</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val" id="m-nice">0</div>
+          <div class="metric-lbl">Add soon</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val" id="m-cost"></div>
+          <div class="metric-lbl">Est. annual cost</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Essential policies -->
+    <div class="card">
+      <div class="section-label lbl-must">
+        <svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="#1D9E75"/><path d="M3.5 6l2 2L8.5 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Essential — get these now
+      </div>
+      <div id="r-must"></div>
+    </div>
+
+    <!-- Recommended policies -->
+    <div class="card">
+      <div class="section-label lbl-nice">
+        <svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="#7875d4"/><path d="M6 3.5v2.5l1.5 1.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Recommended — add as you scale
+      </div>
+      <div id="r-nice"></div>
+    </div>
+
+    <!-- UK differences card — shown only in UK mode -->
+    <div class="card hidden" id="uk-diff-card">
+      <div class="section-label" style="color:#1a3a8c;">
+        🇬🇧 How this differs in the UK
+      </div>
+      <div class="uk-box" style="margin-top:0;">
+        <div id="uk-diffs"></div>
+      </div>
+      <p style="font-size:12px;color:var(--ink3);margin-top:10px;line-height:1.5;">Corgi currently operates as a US carrier. This highlights what a UK-adapted flow would need to surface — a product gap Suryaveer mapped as part of this PM application.</p>
+    </div>
+
+    <!-- Cost breakdown -->
+    <div class="card">
+      <div class="section-label" style="color:var(--ink2);">
+        <svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="2" width="10" height="8" rx="1.5" stroke="#4a4a44" stroke-width="1.2" fill="none"/><path d="M4 6h4M6 4v4" stroke="#4a4a44" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Estimated annual cost
+      </div>
+      <div class="cost-box">
+        <div id="cost-rows"></div>
+        <div class="cost-divider"></div>
+        <div class="cost-total-row">
+          <span class="cost-total-label">Total estimated range</span>
+          <span class="cost-total-val" id="cost-total"></span>
+        </div>
+      </div>
+      <p style="font-size:11px;color:var(--ink4);margin-top:8px;line-height:1.5;">Estimates based on Corgi's published pricing. Actual quotes vary by revenue, headcount, and risk profile. <a href="https://app.corgi.insure/sign-up" target="_blank" style="color:var(--green);">Get an exact quote →</a></p>
+    </div>
+
+    <!-- Insight -->
+    <div class="card">
+      <div class="section-label" style="color:var(--ink2);">Why this matters for you</div>
+      <div class="insight">
+        <div class="insight-lbl">Situation-specific risk</div>
+        <div class="insight-text" id="r-insight"></div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="card" style="position:relative;">
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:6px;">Ready to get covered?</h3>
+      <p style="font-size:13px;color:var(--ink2);margin-bottom:1.25rem;line-height:1.5;">Corgi gets you from application to Certificate of Insurance in minutes — not weeks.</p>
+      <div class="cta-section">
+        <a class="cta-main" href="https://app.corgi.insure/sign-up" target="_blank">Get a quote on Corgi →</a>
+        <div class="cta-row2">
+          <button class="cta-sec" onclick="sharePlan()">Share this plan</button>
+          <button class="cta-sec" onclick="reset()">Start over</button>
+        </div>
+      </div>
+      <div class="toast" id="toast">Link copied to clipboard</div>
+      <p class="footnote">Built by Suryaveer Singh as a PM application to Corgi. Not official insurance advice.</p>
+    </div>
+
+  </div>
+
+</div>
+
+<div class="built-by">
+  Built by <a href="mailto:suryaveer.product@gmail.com">Suryaveer Singh</a> · PM candidate at Corgi
+</div>
+
+<script>
+const S = {stage:null,type:null,triggers:[],revIdx:1,teamIdx:1,market:'us'};
+
+const revLabels  = ['Pre-revenue','$100k','$250k','$1M','$2.5M','$5M+'];
+const teamLabels = ['Solo','2–5','6–20','20+'];
+
+function setMarket(m){
+  S.market = m;
+  document.getElementById('btn-us').classList.toggle('active', m==='us');
+  document.getElementById('btn-uk').classList.toggle('active', m==='uk');
+  if(document.getElementById('s-results').classList.contains('on')) showResults();
+}
+
+function updateSliders(){
+  S.revIdx  = parseInt(document.getElementById('rev-slider').value);
+  S.teamIdx = parseInt(document.getElementById('team-slider').value);
+  document.getElementById('rev-val').textContent  = revLabels[S.revIdx];
+  document.getElementById('team-val').textContent = teamLabels[S.teamIdx];
+}
+
+function pick(btn,key,val){
+  btn.closest('.opt-grid').querySelectorAll('.opt').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  S[key]=val;
+}
+function tog(btn,val){
+  btn.classList.toggle('sel');
+  S.triggers = S.triggers.includes(val)
+    ? S.triggers.filter(t=>t!==val)
+    : [...S.triggers,val];
+}
+
+function go(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('on'));
+  const el = document.getElementById('s'+n);
+  if(el) el.classList.add('on');
+  updateDots(n);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateDots(active){
+  for(let i=1;i<=4;i++){
+    const d = document.getElementById('dot-'+i);
+    d.classList.remove('active','done');
+    if(i < active){ d.classList.add('done'); d.innerHTML='✓'; }
+    else if(i===active){ d.classList.add('active'); d.innerHTML=i; }
+    else{ d.innerHTML=i; }
+  }
+  for(let i=1;i<=3;i++){
+    const l = document.getElementById('line-'+i);
+    l.classList.toggle('done', i < active);
+  }
+}
+
+const COV = {
+  CGL:       {name:'Commercial General Liability (CGL)',    us:'$800–1,800/yr', uk:'£600–1,400/yr', lo:800,  hi:1800,  desc:'Covers third-party bodily injury and property damage. Required for office leases and most enterprise MSAs.'},
+  DO:        {name:'Directors & Officers (D&O)',             us:'$1,500–4,000/yr',uk:'£1,200–3,500/yr',lo:1500,hi:4000, desc:'Protects founders and board from personal liability on management decisions. Standard investor requirement before any round closes.'},
+  TechEO:   {name:'Tech E&O / AI Liability',                us:'$1,000–3,500/yr',uk:'£800–3,000/yr', lo:1000,hi:3500, desc:'If your software or AI causes a client financial harm, this covers defence costs and damages. Non-negotiable for any product with paying customers.'},
+  Cyber:     {name:'Cyber Liability',                        us:'$900–2,500/yr',  uk:'£700–2,000/yr', lo:900, hi:2500, desc:'Breach response, ransomware, network failure. Enterprise procurement teams almost universally require this before signing.'},
+  EL:        {name:'Employers\' Liability',                  us:null,             uk:'£500–1,200/yr', lo:500, hi:1200, desc:'Legally required in the UK the moment you hire anyone. Fines of up to £2,500/day without it. No US equivalent.'},
+  PI:        {name:'Professional Indemnity (PI)',            us:null,             uk:'£600–2,000/yr', lo:600, hi:2000, desc:'The UK name for Tech E&O / E&O. Required by most UK enterprise contracts. If you sell to UK businesses, this is what they\'ll ask for — not "Tech E&O".'},
+  EPLI:      {name:'Employment Practices Liability (EPLI)', us:'$1,000–2,500/yr',uk:'£800–2,000/yr', lo:1000,hi:2500, desc:'Protects against wrongful termination, discrimination, and harassment claims. Critical as your team grows past 5 people.'},
+  Media:     {name:'Media Liability',                        us:'$500–1,500/yr',  uk:'£400–1,200/yr', lo:500, hi:1500, desc:'Covers defamation, copyright infringement, and IP claims from your content, marketing, or product copy.'},
+  Fiduciary: {name:'Fiduciary Liability',                   us:'$800–2,000/yr',  uk:'£600–1,800/yr', lo:800, hi:2000, desc:'Covers mismanagement claims for employee benefit plans (401k / pension). Required once you offer benefits.'},
+  HNOA:      {name:'Hired & Non-Owned Auto (HNOA)',         us:'$300–800/yr',    uk:'£250–700/yr',   lo:300, hi:800,  desc:'Covers employees using personal or rented vehicles for work. Often required in enterprise vendor agreements.'},
+};
+
+function costStr(key){
+  return S.market==='uk' ? (COV[key].uk||'N/A in UK') : (COV[key].us||'N/A in US');
+}
+
+function covCard(key,tier){
+  const c = COV[key];
+  const cost = costStr(key);
+  const isUkOnly = !c.us && c.uk;
+  const isUsOnly = !c.uk && c.us;
+  const flag = S.market==='uk' && isUkOnly ? '<span class="cov-uk-flag">🇬🇧 UK legal requirement</span>' : '';
+  return `<div class="cov ${tier}">
+    <div class="cov-top">
+      <span class="cov-name">${c.name}</span>
+      <div class="cov-right">
+        <span class="cov-cost">${cost}</span>
+        <span class="badge bdg-${tier}">${tier==='must'?'Essential':'Add soon'}</span>
+      </div>
+    </div>
+    <div class="cov-desc">${c.desc}${flag}</div>
+  </div>`;
+}
+
+function showResults(){
+  const {stage,type,triggers,revIdx,teamIdx,market} = S;
+  let must=[], nice=[];
+
+  must.push('CGL');
+
+  if(['saas','ai','fintech','healthtech'].includes(type)){
+    if(market==='uk'){ must.push('PI'); } else { must.push('TechEO'); }
+  } else {
+    nice.push(market==='uk'?'PI':'TechEO');
+  }
+
+  if(type==='ai'||type==='fintech') must.push('Cyber');
+  else if(triggers.includes('enterprise')||['series-a','growth'].includes(stage)) must.push('Cyber');
+  else nice.push('Cyber');
+
+  if(triggers.includes('fundraising')||['series-a','growth'].includes(stage)) must.push('DO');
+  else nice.push('DO');
+
+  if(market==='uk'&&(teamIdx>=1)) must.push('EL');
+
+  if(teamIdx>=2||triggers.includes('hiring')) must.push('EPLI');
+  else nice.push('EPLI');
+
+  if(type==='marketplace') must.push('HNOA');
+  else nice.push('Media');
+
+  if(stage==='growth'&&teamIdx===3) must.push('Fiduciary');
+  else if(['series-a','growth'].includes(stage)) nice.push('Fiduciary');
+
+  nice = nice.filter(k=>!must.includes(k));
+
+  // Cost estimate
+  let loTotal=0, hiTotal=0;
+  const multiplier = 1 + (revIdx*0.15) + (teamIdx*0.1);
+  const costRows = must.map(k=>{
+    const lo = Math.round(COV[k].lo * multiplier / 100)*100;
+    const hi = Math.round(COV[k].hi * multiplier / 100)*100;
+    loTotal+=lo; hiTotal+=hi;
+    const sym = market==='uk'?'£':'$';
+    return `<div class="cost-row"><span class="cost-row-label">${COV[k].name}</span><span class="cost-row-val">${sym}${lo.toLocaleString()}–${sym}${hi.toLocaleString()}</span></div>`;
+  });
+  const sym = market==='uk'?'£':'$';
+  document.getElementById('cost-rows').innerHTML = costRows.join('');
+  document.getElementById('cost-total').textContent = `${sym}${Math.round(loTotal/100)*100 .toLocaleString()}–${sym}${Math.round(hiTotal/100)*100 .toLocaleString()}/yr`;
+
+  // Funding readiness score
+  let score = 40;
+  if(must.includes('CGL')) score+=10;
+  if(must.includes('DO')||nice.includes('DO')) score+=20;
+  if(must.includes('Cyber')||nice.includes('Cyber')) score+=15;
+  if(must.includes('TechEO')||must.includes('PI')) score+=15;
+  score = Math.min(score, 100);
+  const scoreTitle = score>=80?'Investor-ready':'Coverage gap detected';
+  const scoreDesc  = score>=80
+    ? 'Your coverage plan meets typical Series A investor requirements.'
+    : triggers.includes('fundraising')
+      ? 'D&O must be in place before most investors wire funds. Close this gap first.'
+      : 'Adding D&O and Cyber would bring you to investor-ready status.';
+
+  document.getElementById('r-score').textContent = score;
+  document.getElementById('r-score-title').textContent = scoreTitle;
+  document.getElementById('r-score-desc').textContent = scoreDesc;
+
+  // Titles
+  const stageMap = {'pre-seed':'Pre-seed','seed':'Seed','series-a':'Series A','growth':'Growth-stage'};
+  const typeMap  = {'saas':'SaaS','ai':'AI','fintech':'Fintech','marketplace':'Marketplace','healthtech':'Health tech','other':''};
+  const mktLabel = market==='uk'?' (UK)':' (US)';
+  document.getElementById('r-eyebrow').textContent = `${stageMap[stage]||''} ${typeMap[type]||''}${mktLabel}`;
+  document.getElementById('r-title').textContent   = `${must.length} essential policies, ${nice.length} recommended`;
+  document.getElementById('r-sub').textContent     = 'Based on your stage, type, and current triggers.';
+
+  document.getElementById('m-must').textContent = must.length;
+  document.getElementById('m-nice').textContent = nice.length;
+  document.getElementById('m-cost').textContent = `${sym}${Math.round(loTotal/1000)}–${sym}${Math.round(hiTotal/1000)}k`;
+
+  document.getElementById('r-must').innerHTML = must.map(k=>covCard(k,'must')).join('');
+  document.getElementById('r-nice').innerHTML = nice.map(k=>covCard(k,'nice')).join('');
+
+  // UK differences
+  if(market==='uk'){
+    document.getElementById('uk-diff-card').classList.remove('hidden');
+    document.getElementById('uk-diffs').innerHTML = `
+      <div class="uk-diff-row"><strong>Tech E&O → Professional Indemnity:</strong> UK enterprise contracts ask for "PI", not "E&O". The coverage is equivalent but the terminology mismatch causes friction in sales.</div>
+      <div class="uk-diff-row"><strong>Employers' Liability is legally mandatory:</strong> Unlike the US, this is required by UK law from your first hire. Fines up to £2,500/day without it. Currently not surfaced in Corgi's onboarding.</div>
+      <div class="uk-diff-row"><strong>GDPR amplifies Cyber urgency:</strong> UK data breaches carry ICO fines up to 4% of global turnover — higher stakes than most US state-level requirements.</div>
+      <div class="uk-diff-row"><strong>Limits in GBP, not USD:</strong> UK investors and procurement teams quote limits in £. Showing USD limits in a UK onboarding flow creates unnecessary friction.</div>`;
+  } else {
+    document.getElementById('uk-diff-card').classList.add('hidden');
+  }
+
+  // Insight
+  let insight='';
+  if(triggers.includes('enterprise')&&type==='ai') insight='Enterprise buyers evaluating AI products now run dedicated AI risk reviews on top of standard vendor assessments. They\'ll ask for Tech E&O that explicitly names AI-generated output and Cyber with social engineering coverage. Without both, you stall in procurement for months. Corgi\'s AI Liability policy was built specifically for this scenario.';
+  else if(triggers.includes('fundraising')) insight='Most institutional investors require D&O to be in place before wiring funds — not after. If you\'re mid-raise without it, you\'re gambling on a 48-hour turnaround from a traditional broker. Corgi is the carrier, not a middleman, which is why they can issue policies in minutes.';
+  else if(stage==='pre-seed') insight='The earliest-stage risk most pre-seed founders miss: the first time a potential customer asks for a Certificate of Insurance before trialling your product. It\'s more common than you\'d think with any mid-market buyer. Getting CGL in place now means you never lose a deal to something this fixable.';
+  else if(type==='fintech') insight='Fintech startups are high-value targets for cyberattacks, and regulators increasingly expect evidence of Cyber coverage as part of licensing and partner onboarding. D&O matters earlier in fintech than most sectors too — investors and regulators can both pursue board members personally if financial mismanagement is alleged.';
+  else if(type==='healthtech') insight='Health tech products face a specific exposure most founders underestimate: if your product touches clinical decisions even indirectly and something goes wrong, Tech E&O and Cyber are the minimum required by hospital procurement. Without them, enterprise deals in health simply don\'t close.';
+  else insight='The most common founder mistake: waiting until a deal, hire, or incident forces the question. At that point you\'re getting insurance on someone else\'s timeline. With Corgi, the entire flow — application to Certificate of Insurance — takes minutes, not weeks. The cost of coverage is almost always less than the cost of one delayed contract.';
+  document.getElementById('r-insight').textContent = insight;
+
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('on'));
+  document.getElementById('s-results').classList.add('on');
+  document.getElementById('step-track').style.display='none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function sharePlan(){
+  const url = window.location.href.split('?')[0];
+  const params = `?stage=${S.stage}&type=${S.type}&market=${S.market}`;
+  navigator.clipboard.writeText(url+params).then(()=>{
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),2500);
+  });
+}
+
+function reset(){
+  S.stage=null;S.type=null;S.triggers=[];S.revIdx=1;S.teamIdx=1;
+  document.querySelectorAll('.opt').forEach(b=>b.classList.remove('sel'));
+  document.getElementById('rev-slider').value=1;
+  document.getElementById('team-slider').value=1;
+  updateSliders();
+  document.getElementById('step-track').style.display='flex';
+  go(1);
+}
+</script>
+</body>
+</html>
